@@ -35,7 +35,7 @@ const handleLogin = async() => {
     token.value = res.data.data.token
     localStorage.setItem('token', token.value)
 
-    window.location.reload
+    window.location.reload()
   }catch(error: any){
     const errorMsg = error.response?.data?.message || '登录失败,请检查网络'
     alert(errorMsg)
