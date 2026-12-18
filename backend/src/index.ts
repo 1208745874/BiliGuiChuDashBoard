@@ -241,7 +241,7 @@ async function updateData(){
   }
 
   cachedVideos = await classifyVideos(enrichedVideos)
-  await saveToDB(cachedVideos)
+  lastUpdateTime = await saveToDB(cachedVideos)
 
   console.log('数据更新完毕并已保存')
 }

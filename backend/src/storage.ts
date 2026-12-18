@@ -12,12 +12,12 @@ export interface DBData{
 }
 
 //保存一下数数据
-export async function saveToDB(videos: Video[]){
-    const data: DBData = {
-        lastUpdateTime: new Date().toISOString(),
-        videos,
-    }
+// storage.ts
+export async function saveToDB(videos: Video[]): Promise<string> {
+    const lastUpdateTime = new Date().toISOString()
+    const data: DBData = { lastUpdateTime, videos }
     await fs.writeFile(DB_PATH, JSON.stringify(data, null, 2), 'utf-8')
+    return lastUpdateTime
 }
 
 //读取数据的
