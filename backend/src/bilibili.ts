@@ -84,16 +84,36 @@ export async function fetchRankingVideos(): Promise<Video[]> {
 
 const DETAIL_URL = 'https://api.bilibili.com/x/web-interface/view/detail'
 
+
+let biliCookie = ''
+
+async function getBiliCookie(): Promise<string> {
+  if (biliCookie) return biliCookie
+  const res = await axios.get('https://www.bilibili.com/', {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    },
+  })
+  const raw: unknown = res.headers['set-cookie']
+  const list = Array.isArray(raw) ? raw.map(String) : raw ? [String(raw)] : []
+  biliCookie = list.map((item) => item.split(';')[0]).filter(Boolean).join('; ')
+  return biliCookie
+}
+
+
+
 export async function fetchVideoDetail(bvid: string): Promise<Partial<Video>>{
+    const cookie = await getBiliCookie()
     const res = await axios.get<VideoDetailResponse>(
-        DETAIL_URL,
-        {
-            params: {bvid},
-            headers: {
-                'User-Agent': 'Mozilla/5.0 ...',
-                'Referer': 'https://www.bilibili.com/',
-            },
-        }
+    DETAIL_URL,
+    {
+        params: { bvid },
+        headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Referer': 'https://www.bilibili.com/',
+        ...(cookie ? { Cookie: cookie } : {}),
+        },
+    }
     )
 
     if(res.data.code !== 0){
